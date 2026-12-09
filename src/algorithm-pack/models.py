@@ -1,4 +1,71 @@
+import sys
+
+from .constants import MAX_RECURSIVE_N
 from .errors import UnsupportedTypeError
+from .errors import UnsupportedValueError
+
+
+def fibonacci_iterative(n: int) -> int:
+    """Функция для итеративного подсчёта чисел Фибоначчи
+
+    Args:
+        n (int): номер числа, которое ищем
+
+    Raises:
+        UnsupportedTypeError: Число n не является целым
+        UnsupportedValueError: Число n отрицательно
+
+    Returns:
+        int: число с номером n из посл-ти
+    """
+    if isinstance(n, bool) or not isinstance(n, int):
+        raise UnsupportedTypeError(f"n должно быть int, получено {type(n).__name__}")
+    if n < 0:
+        raise UnsupportedValueError("n должно быть >= 0")
+    a, b = 0, 1
+    for _ in range(n):
+        a, b = b, a + b
+    return a
+
+
+def fibonacci_recursive(n: int) -> int:
+    """Функция, красиво 'упаковывающая' функцию _fib(n), с валидацией и заданным пределом рекурсии
+    Args:
+        n (int): номер числа
+
+    Raises:
+        UnsupportedTypeError: n не является целым числом
+        UnsupportedValueError: n отрицательное
+        UnsupportedValueError: n больше предела рекурсии
+
+    Returns:
+        int: необходимое число из последовательности
+    """
+    if isinstance(n, bool) or not isinstance(n, int):
+        raise UnsupportedTypeError(f"n должно быть int, получено {type(n).__name__}")
+    if n < 0:
+        raise UnsupportedValueError("n должно быть >= 0")
+    if n > MAX_RECURSIVE_N:
+        raise UnsupportedValueError(
+            f"n={n} превышает безопасный предел рекурсии "
+            f"(MAX_RECURSIVE_N={MAX_RECURSIVE_N}, "
+            f"sys.getrecursionlimit()={sys.getrecursionlimit()})"
+        )
+    return _fib(n)
+
+
+def _fib(n: int) -> int:
+    """Вспомогательная функция для рекурсивного подсчёта чисел Фибоначчи
+
+    Args:
+        n (int): номер числа
+
+    Returns:
+        int: _само число
+    """
+    if n < 2:
+        return n
+    return _fib(n - 1) + _fib(n - 2)
 
 
 def bubble_sort(arr: list[int | float]) -> list[int | float]:
