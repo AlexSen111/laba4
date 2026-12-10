@@ -61,7 +61,7 @@ def _fib(n: int) -> int:
         n (int): номер числа
 
     Returns:
-        int: _само число
+        int: само число
     """
     if n < 2:
         return n
