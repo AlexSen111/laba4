@@ -4,3 +4,7 @@ class UnsupportedTypeError(Exception):
 
 class UnsupportedValueError(Exception):
     pass
+
+
+class EmptyStructureError(IndexError):
+    pass
