@@ -1,8 +1,6 @@
 import random
 import sys
 
-from typing import Optional
-
 from .constants import MAX_RECURSIVE_N
 from .errors import EmptyStructureError
 from .errors import UnsupportedTypeError
@@ -176,42 +174,102 @@ class Stack:
         return bool(self._items)
 
 
-def random_array(size: int, seed: Optional[int] = None, lo: int = -1000, hi: int = 1000) -> list[int]:
+def validate_random(size, seed):
+    """Функция для валидации генераторов рандомных чисел
+
+    Args:
+        size (_type_): размер списка
+        seed (_type_): "семя" рандома
+
+    Raises:
+        ValueError: размер меньше нуля
+        TypeError: размер не целое число
+        TypeError: семя не целое число
+    """
     if size < 0:
-        raise ValueError("size >= 0")
-    if lo > hi:
-        raise ValueError("lo <= hi")
+        raise ValueError("размер должен быть неотрицательным")
+    if not isinstance(size, int) or isinstance(size, bool):
+        raise TypeError("Размер должен быть целым")
+
+    if not isinstance(seed, int) or isinstance(seed, bool):
+        raise TypeError("Seed должен быть целым")
+
+
+def random_array(size: int, seed: int) -> list[int]:
+    """Функция для генерации рандомного списка
+
+    Args:
+        size (int): размер списка
+        seed (int): семя рандома
+
+    Returns:
+        list[int]: полученный список
+    """
+    validate_random(size, seed)
     rnd = random.Random(seed)
-    return [rnd.randint(lo, hi) for _ in range(size)]
+    return [rnd.randint(-100, 100) for _ in range(size)]
 
 
-def sorted_array(size: int, seed: Optional[int] = None, lo: int = -1000, hi: int = 1000) -> list[int]:
-    return sorted(random_array(size, seed, lo, hi))
+def sorted_array(size: int, seed: int) -> list[int]:
+    """Функция для получения отсортированного списка
+
+    Args:
+        size (int): размер списка
+        seed (int): семя рандома
+
+    Returns:
+        list[int]: полученный список
+    """
+    return sorted(random_array(size, seed))
 
 
-def reversed_array(size: int, seed: Optional[int] = None, lo: int = -1000, hi: int = 1000) -> list[int]:
-    return sorted(random_array(size, seed, lo, hi), reverse=True)
+def reversed_array(size: int, seed: int) -> list[int]:
+    """Функция для получения отсортированного в обратном порядке списка
+
+    Args:
+        size (int): размер списка
+        seed (int): семя рандома
+
+    Returns:
+        list[int]: полученный список
+    """
+    return sorted(random_array(size, seed), reverse=True)
 
 
-def nearly_sorted_array(
-    size: int, seed: Optional[int] = None, swaps: Optional[int] = None, lo: int = -1000, hi: int = 1000
-) -> list[int]:
-    arr = sorted(random_array(size, seed, lo, hi))
+def nearly_sorted_array(size: int, seed: int) -> list[int]:
+    """Функция для получения почти отсортированного списка
+
+    Args:
+        size (int): размер списка
+        seed (int): семя рандома
+
+    Returns:
+        list[int]: полученный список
+    """
+    arr = sorted_array(size, seed)
     rnd = random.Random(seed)
-    if swaps is None:
-        swaps = max(1, size // 20)
+    if size < 2:
+        return arr
+    swaps = max(1, size // 20)
     for _ in range(swaps):
-        if size < 2:
-            break
-        i = rnd.randrange(size)
-        j = rnd.randrange(size)
+        i, j = rnd.sample(range(size), 2)
         arr[i], arr[j] = arr[j], arr[i]
     return arr
 
 
-def many_duplicates_array(size: int, seed: Optional[int] = None, distinct: int = 5) -> list[int]:
-    if distinct < 1:
-        raise ValueError("distinct >= 1")
+def generate_duplicates(size: int, seed: int):
+    """Функция для получения отсортированного списка с большим количеством дубликатов
+
+    Args:
+        size (int): размер списка
+        seed (int): семя рандома
+
+    Returns:
+        list[int]: полученный список
+    """
+    result = []
     rnd = random.Random(seed)
-    pool = [rnd.randint(-100, 100) for _ in range(distinct)]
-    return [rnd.choice(pool) for _ in range(size)]
+    validate_random(size, seed)
+    for _ in range(size):
+        result.append(rnd.randint(0, 5))
+    return result
