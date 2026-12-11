@@ -21,7 +21,7 @@ def fibonacci_iterative(n: int) -> int:
         int: число с номером n из посл-ти
     """
     if isinstance(n, bool) or not isinstance(n, int):
-        raise ValueError(f"n должно быть int, получено {type(n).__name__}")
+        raise UnsupportedTypeError(f"n должно быть int, получено {type(n).__name__}")
     if n < 0:
         raise UnsupportedValueError("n должно быть >= 0")
     a, b = 0, 1
@@ -71,7 +71,7 @@ def _fib(n: int) -> int:
 
 
 def bubble_sort(arr: list[int | float]) -> list[int | float]:
-    """Функция сортировки пузырьком. Принимает неотсортированный список чисел (целых и/или вещественных), возвращает отсортированный по возрастанию список
+    """Функция сортировки пузырьком. Принимает неотсортированный список чисел (целых и/или вещественных), возвращает отсортированную по возрастанию копию списка
 
     Args:
         arr (list[int | float]): Список чисел
@@ -82,23 +82,24 @@ def bubble_sort(arr: list[int | float]) -> list[int | float]:
     Returns:
         list: Отсортированный список чисел
     """
-    n: int = len(arr)
-    if n <= 1:
-        return arr
     if not (all([isinstance(i, (int, float)) for i in arr])):
         raise UnsupportedTypeError(
             "Ошибка: в введённом списке есть объекты, не являющиеся вещественными или целыми числами"
         )
+    arr_copy = arr.copy()
+    n: int = len(arr_copy)
+    if n <= 1:
+        return arr_copy
     else:
         for i in range(n - 1):
             swapped: bool = False
             for j in range(n - 1 - i):
-                if arr[j] > arr[j + 1]:
-                    arr[j], arr[j + 1] = arr[j + 1], arr[j]
+                if arr_copy[j] > arr_copy[j + 1]:
+                    arr_copy[j], arr_copy[j + 1] = arr_copy[j + 1], arr_copy[j]
                     swapped = True
             if not swapped:
                 break
-        return arr
+        return arr_copy
 
 
 def merge_sort(arr: list[int | float]) -> list[int | float]:
